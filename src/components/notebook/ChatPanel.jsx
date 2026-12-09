@@ -139,6 +139,7 @@ export default function ChatPanel({ notebookId, sources, messages, onAppend }) {
             onChange={(event) => setInput(event.target.value)}
             onKeyDown={onKeyDown}
             rows={1}
+            aria-label="Question for your sources"
             placeholder={sources.length ? "Ask your sources…" : "Add a source first…"}
             disabled={!sources.length || sending}
             className="max-h-32 min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-[13px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground disabled:opacity-60"

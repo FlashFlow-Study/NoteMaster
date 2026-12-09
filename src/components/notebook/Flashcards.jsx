@@ -46,7 +46,7 @@ export default function Flashcards({ cards }) {
         <span className="font-display text-2xl leading-snug text-foreground">
           {flipped ? card.back : card.front}
         </span>
-        <span className="text-[11px] text-muted-foreground">Tap to flip</span>
+        <span className="text-[11px] text-muted-foreground">Tap or press Enter to flip</span>
       </button>
 
       <div className="flex items-center justify-between">

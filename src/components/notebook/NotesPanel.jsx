@@ -37,6 +37,13 @@ export default function NotesPanel({ notebookId, notes, setNotes }) {
     }
   };
 
+  const cancel = () => {
+    setTitle("");
+    setContent("");
+    setError("");
+    setOpen(false);
+  };
+
   const remove = async (note) => {
     await base44.entities.Note.delete(note.id);
     setNotes((prev) => prev.filter((item) => item.id !== note.id));
@@ -72,7 +79,7 @@ export default function NotesPanel({ notebookId, notes, setNotes }) {
               {saving && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
               Save note
             </Button>
-            <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
+            <Button type="button" size="sm" variant="ghost" onClick={cancel}>
               Cancel
             </Button>
           </div>

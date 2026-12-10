@@ -38,8 +38,13 @@ export default function NotesPanel({ notebookId, notes, setNotes }) {
   };
 
   const remove = async (note) => {
-    await base44.entities.Note.delete(note.id);
-    setNotes((prev) => prev.filter((item) => item.id !== note.id));
+    try {
+      await base44.entities.Note.delete(note.id);
+      setNotes((prev) => prev.filter((item) => item.id !== note.id));
+      setError("");
+    } catch (err) {
+      setError(err?.message || "That note could not be deleted. Try again.");
+    }
   };
 
   return (
@@ -77,6 +82,10 @@ export default function NotesPanel({ notebookId, notes, setNotes }) {
             </Button>
           </div>
         </form>
+      )}
+
+      {error && !open && (
+        <p className="px-1 text-[12px] text-destructive">{error}</p>
       )}
 
       {!notes.length && !open && (

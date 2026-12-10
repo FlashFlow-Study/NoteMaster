@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { base44 } from "@/api/base44Client";
+import { formatSourceLength } from "@/lib/format-source-length";
 import AddSourceDialog from "@/components/notebook/AddSourceDialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -64,9 +65,7 @@ export default function SourcesPanel({ notebookId, sources, onReload }) {
                   </span>
                   <span className="block text-[11px] text-muted-foreground">
                     {source.kind === "link" ? "Web page" : source.kind === "pdf" ? "PDF" : "Text"} ·{" "}
-                    {source.word_count
-                      ? `${source.word_count.toLocaleString("en-US")} words`
-                      : `${Math.round((source.char_count || 0) / 1000)}k chars`}
+                    {formatSourceLength(source)}
                   </span>
                 </span>
               </button>

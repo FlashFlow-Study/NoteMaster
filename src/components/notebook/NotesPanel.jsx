@@ -92,7 +92,7 @@ export default function NotesPanel({ notebookId, notes, setNotes }) {
             <button
               type="button"
               onClick={() => remove(note)}
-              className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100"
+              className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label={`Delete ${note.title}`}
             >
               <Trash2 className="h-3.5 w-3.5" />

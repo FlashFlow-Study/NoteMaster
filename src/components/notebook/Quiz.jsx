@@ -16,7 +16,7 @@ export default function Quiz({ questions }) {
 
   return (
     <div className="space-y-6">
-      <p className="text-[12px] text-muted-foreground">
+      <p className="text-[12px] text-muted-foreground" aria-live="polite">
         {answered ? `${correct} of ${answered} correct` : `${questions.length} questions`}
       </p>
 
@@ -69,11 +69,13 @@ export default function Quiz({ questions }) {
                 );
               })}
             </div>
-            {answeredThis && (
-              <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
-                {question.explanation}
-              </p>
-            )}
+            <div aria-live="polite">
+              {answeredThis && (
+                <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
+                  {question.explanation}
+                </p>
+              )}
+            </div>
           </div>
         );
       })}

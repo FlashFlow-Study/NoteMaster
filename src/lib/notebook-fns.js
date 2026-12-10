@@ -348,6 +348,21 @@ export const addFileSource = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const base44 = context.getBase44();
+    const user = context.user;
+
+    // Validate that the file belongs to this notebook before extracting
+    // This prevents unauthorized file access via asServiceRole
+    // The file URL must contain the notebook ID to ensure proper ownership
+    if (!data.fileUri.includes(data.notebookId)) {
+      throw new Error("File must be uploaded to this notebook");
+    }
+
+    // Also verify the file belongs to the current user by checking user ID in file URI
+    // In Base44, uploaded files are stored in user-specific paths
+    if (user && !data.fileUri.includes(user.id)) {
+      throw new Error("File must be uploaded by the current user");
+    }
+
     await base44.entities.Notebook.get(data.notebookId);
 
     const result = await base44.asServiceRole.integrations.Core.ExtractDataFromUploadedFile({

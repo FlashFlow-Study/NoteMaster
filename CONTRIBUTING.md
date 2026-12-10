@@ -42,12 +42,36 @@ Server function changes need tests. Run the existing suite before opening a pull
 
 ## Pull requests
 
-- One concern per pull request. Two unrelated fixes belong in two PRs.
-- Describe what changed, why, and what you tested. Link the issue it closes.
-- Include a screenshot or short recording for anything visual.
-- Small PRs get reviewed and merged far quicker than large ones.
+Keep each pull request small and easy to review.
 
-Commit messages follow the existing style: `fix(area): ...`, `test(area): ...`, `feat(area): ...`.
+- **One concern per PR.** Two unrelated fixes belong in two PRs.
+- **Explain it.** Fill in the What, Why and Testing sections of the PR template: what changed, why, and how you tested it.
+- **Link the issue.** Put `Fixes #44` on its own line in the Why section, using your issue number. GitHub closes the issue automatically when the PR is merged. If there's no issue, delete the line.
+- **Show visual changes.** Add a screenshot or short recording to the Screenshots section for anything users will see. Delete the section if it doesn't apply.
+- **Pass the checks.** Run `npm run lint`, `npm test` and `npm run build` before you push. They also run automatically on every PR.
+- **Sign the CLA** when the bot comments. It only takes one reply, and you only do it once.
+- **Use a draft PR** if it isn't ready yet, or if you'd like early feedback.
+- **Stay in scope.** Don't reformat files or rename things you didn't need to touch, as it makes the diff harder to review.
+
+Small PRs get reviewed and merged far quicker than large ones. If you're planning something big, open an issue first so we can agree on the approach before you spend time on it.
+
+### Commit messages
+
+Follow the existing style: `type(area): short description`.
+
+| Type | Use for |
+|------|---------|
+| `fix` | Bug fixes |
+| `feat` | New features |
+| `test` | Adding or changing tests |
+| `docs` | Documentation only |
+| `refactor` | Code changes with no change in behaviour |
+
+For example: `fix(groups): reject study sessions scheduled in the past`.
+
+### Review
+
+Expect a first response within a few days. We might ask for changes, so please reply on the PR rather than opening a new one. Pushing more commits to the same branch updates it.
 
 ## Contributor licence agreement
 

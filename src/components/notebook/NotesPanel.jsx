@@ -11,6 +11,8 @@ export default function NotesPanel({ notebookId, notes, setNotes }) {
   const [content, setContent] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+  const [deletingNoteId, setDeletingNoteId] = useState(null);
 
   const save = async (event) => {
     event.preventDefault();
@@ -38,12 +40,27 @@ export default function NotesPanel({ notebookId, notes, setNotes }) {
   };
 
   const remove = async (note) => {
-    await base44.entities.Note.delete(note.id);
-    setNotes((prev) => prev.filter((item) => item.id !== note.id));
+    setDeletingNoteId(note.id);
+    setDeleteError("");
+    try {
+      await base44.entities.Note.delete(note.id);
+      setNotes((prev) => prev.filter((item) => item.id !== note.id));
+    } catch {
+      // Keep the note in place so the user can retry the deletion.
+      setDeleteError("Could not delete this note. It is still here; please try again.");
+    } finally {
+      setDeletingNoteId(null);
+    }
   };
 
   return (
     <div className="space-y-3">
+      {deleteError && (
+        <p role="alert" className="text-[12px] text-destructive">
+          {deleteError}
+        </p>
+      )}
+
       {!open && (
         <Button size="sm" variant="outline" className="w-full gap-1.5" onClick={() => setOpen(true)}>
           <Plus className="h-3.5 w-3.5" />
@@ -92,10 +109,15 @@ export default function NotesPanel({ notebookId, notes, setNotes }) {
             <button
               type="button"
               onClick={() => remove(note)}
-              className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100"
+              disabled={deletingNoteId === note.id}
+              className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100 disabled:cursor-wait disabled:opacity-50"
               aria-label={`Delete ${note.title}`}
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              {deletingNoteId === note.id ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Trash2 className="h-3.5 w-3.5" />
+              )}
             </button>
           </div>
           {note.content && (

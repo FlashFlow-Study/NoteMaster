@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import NewNotebookDialog from "@/components/app/NewNotebookDialog";
 import NotebookCard from "@/components/app/NotebookCard";
-import { useNotebooks } from "@/lib/notebook-store";
+import { useNotebooksState } from "@/lib/notebook-store";
 import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
 
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_authed/notebooks/")({
 });
 
 function NotebooksDashboard() {
-  const notebooks = useNotebooks();
+  const { items: notebooks, error, retry } = useNotebooksState();
   const { user } = useAuth();
   const firstName = (user?.full_name || "").split(" ")[0];
 
@@ -38,11 +38,27 @@ function NotebooksDashboard() {
           />
         </header>
 
-        {notebooks === null && (
+        {notebooks === null && !error && (
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2].map((key) => (
               <div key={key} className="h-[148px] animate-pulse rounded-2xl border border-border bg-card" />
             ))}
+          </div>
+        )}
+
+        {error && (!notebooks || notebooks.length === 0) && (
+          <div
+            role="alert"
+            className="mt-12 rounded-3xl border border-dashed border-border px-6 py-16 text-center"
+          >
+            <p className="font-display text-3xl text-foreground">Couldn't load your notebooks.</p>
+            <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
+              Something went wrong while fetching your notebooks. Check your connection and try
+              again.
+            </p>
+            <Button className="mt-6" onClick={retry}>
+              Try again
+            </Button>
           </div>
         )}
 
@@ -54,7 +70,7 @@ function NotebooksDashboard() {
           </div>
         )}
 
-        {notebooks && notebooks.length === 0 && (
+        {notebooks && notebooks.length === 0 && !error && (
           <div className="mt-12 rounded-3xl border border-dashed border-border px-6 py-16 text-center">
             <p className="font-display text-3xl text-foreground">Start with one source.</p>
             <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">

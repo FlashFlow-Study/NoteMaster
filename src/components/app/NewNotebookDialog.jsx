@@ -105,7 +105,11 @@ export default function NewNotebookDialog({ trigger }) {
             <EmojiPicker value={emoji} onChange={setEmoji} />
           </div>
 
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
 
           <Button type="submit" className="w-full" disabled={saving}>
             {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

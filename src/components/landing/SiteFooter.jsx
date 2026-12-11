@@ -48,7 +48,7 @@ export default function SiteFooter() {
           <Link to="/register" className="transition-colors hover:text-foreground">
             Create account
           </Link>
-            <Link to="/terms" className="transition-colors hover:text-foreground">
+          <Link to="/terms" className="transition-colors hover:text-foreground">
             AI Terms
           </Link>
         </div>

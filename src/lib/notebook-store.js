@@ -9,16 +9,21 @@ export function refreshNotebooks() {
 
 export function useNotebooks() {
   const [items, setItems] = useState(null);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     let alive = true;
+    let latest = 0;
     const load = () => {
+      const request = ++latest;
+      setError(false);
       base44.entities.Notebook.list({ sort: "-updated_date", limit: 50 })
         .then((page) => {
-          if (alive) setItems(page.items || []);
+          if (alive && request === latest) setItems(page.items || []);
         })
         .catch(() => {
-          if (alive) setItems([]);
+          // Keep whatever already loaded: a failed request is not an empty account.
+          if (alive && request === latest) setError(true);
         });
     };
     load();
@@ -29,5 +34,5 @@ export function useNotebooks() {
     };
   }, []);
 
-  return items;
+  return { notebooks: items, error, retry: refreshNotebooks };
 }

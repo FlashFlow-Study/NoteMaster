@@ -1,7 +1,18 @@
 import { Link, useLocation } from "@tanstack/react-router";
 
-export default function NotebookList({ notebooks, onNavigate }) {
+export default function NotebookList({ notebooks, error, onRetry, onNavigate }) {
   const location = useLocation();
+
+  if (error && !notebooks?.length) {
+    return (
+      <div className="px-3 py-2 text-[13px] leading-relaxed text-muted-foreground">
+        <p>Couldn&apos;t load notebooks.</p>
+        <button type="button" onClick={onRetry} className="h-10 font-medium text-foreground underline">
+          Try again
+        </button>
+      </div>
+    );
+  }
 
   if (notebooks === null) {
     return (

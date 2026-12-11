@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 export default function AppShell({ children }) {
-  const notebooks = useNotebooks();
+  const { notebooks, error, retry } = useNotebooks();
   const [open, setOpen] = useState(false);
 
   const newButton = (
@@ -36,7 +36,7 @@ export default function AppShell({ children }) {
           Notebooks
         </p>
         <div className="min-h-0 flex-1 overflow-y-auto pb-3">
-          <NotebookList notebooks={notebooks} />
+          <NotebookList notebooks={notebooks} error={error} onRetry={retry} />
         </div>
         <UserMenu />
       </aside>
@@ -71,7 +71,12 @@ export default function AppShell({ children }) {
                 />
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto">
-                <NotebookList notebooks={notebooks} onNavigate={() => setOpen(false)} />
+                <NotebookList
+                  notebooks={notebooks}
+                  error={error}
+                  onRetry={retry}
+                  onNavigate={() => setOpen(false)}
+                />
               </div>
               <UserMenu />
             </SheetContent>

@@ -33,6 +33,31 @@ function NotebookWorkspace() {
     );
   }
 
+  if (data.error && !data.notebook) {
+    return (
+      <div className="grid h-full place-items-center px-6 text-center">
+        <div>
+          <p className="font-display text-2xl text-foreground">Couldn't load this notebook</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Something went wrong while loading it. Check your connection and try again.
+          </p>
+          <div className="mt-4 flex items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={data.retry}
+              className="rounded-lg border border-border px-3 py-1.5 text-sm text-foreground transition-colors hover:bg-secondary"
+            >
+              Try again
+            </button>
+            <Link to="/notebooks" className="text-sm underline underline-offset-4">
+              Back to your notebooks
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (data.notFound || !data.notebook) {
     return (
       <div className="grid h-full place-items-center px-6 text-center">

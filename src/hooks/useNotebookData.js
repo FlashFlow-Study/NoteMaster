@@ -9,6 +9,7 @@ export function useNotebookData(notebookId) {
   const [artifacts, setArtifacts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [error, setError] = useState(null);
 
   const reloadSources = useCallback(async () => {
     const page = await base44.entities.Source.filter(
@@ -34,11 +35,22 @@ export function useNotebookData(notebookId) {
       setArtifacts(artPage.items || []);
     } catch (error) {
       if (error?.status === 404) setNotFound(true);
-      else throw error;
+      // A transient API, auth or network failure must not leave the workspace
+      // without a notebook to render: keep the error instead of rethrowing,
+      // so the route can show a recoverable error state rather than crash.
+      else setError(error);
     }
   }, [notebookId]);
 
   useEffect(() => {
+    reload().finally(() => setLoading(false));
+  }, [reload]);
+
+  // Retry entry point for the error state: re-enters the loading phase and
+  // clears the previous failure so a successful reload renders the notebook.
+  const retry = useCallback(() => {
+    setLoading(true);
+    setError(null);
     reload().finally(() => setLoading(false));
   }, [reload]);
 
@@ -50,6 +62,8 @@ export function useNotebookData(notebookId) {
     artifacts,
     loading,
     notFound,
+    error,
+    retry,
     reloadSources,
     setMessages,
     setNotes,

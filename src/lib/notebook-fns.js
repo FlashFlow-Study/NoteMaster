@@ -412,6 +412,7 @@ Answer the question above. For each source you actually use, add an entry to cit
         return {
           source_id: source.id,
           source_title: source.title,
+          source_index: Number(citation.source_index),
           quote: String(citation.quote || "").slice(0, 400),
         };
       })

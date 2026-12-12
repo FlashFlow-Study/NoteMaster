@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, X } from "lucide-react";
+import { Check, RotateCcw, X } from "lucide-react";
 
 export default function Quiz({ questions }) {
   const [answers, setAnswers] = useState({});
@@ -24,9 +24,19 @@ export default function Quiz({ questions }) {
 
   return (
     <div className="space-y-6">
-      <p className="text-[12px] text-muted-foreground">
-        {answered ? `${correct} of ${answered} correct` : `${questions.length} questions`}
-      </p>
+      <div className="flex items-center justify-between text-[12px] text-muted-foreground">
+        <p>{answered ? `${correct} of ${answered} correct` : `${questions.length} questions`}</p>
+        {answered > 0 && (
+          <button
+            type="button"
+            onClick={() => setAnswers({})}
+            className="flex items-center gap-1 hover:text-foreground"
+          >
+            <RotateCcw className="h-3 w-3" />
+            Start over
+          </button>
+        )}
+      </div>
 
       {questions.map((question, index) => {
         const chosen = answers[index];

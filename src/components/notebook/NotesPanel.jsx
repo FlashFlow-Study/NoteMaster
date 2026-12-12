@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,8 @@ export default function NotesPanel({ notebookId, notes, setNotes }) {
   const [content, setContent] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const titleId = useId();
+  const contentId = useId();
 
   const save = async (event) => {
     event.preventDefault();
@@ -53,14 +55,22 @@ export default function NotesPanel({ notebookId, notes, setNotes }) {
 
       {open && (
         <form onSubmit={save} className="space-y-2 rounded-xl border border-border bg-card p-3">
+          <label htmlFor={titleId} className="sr-only">
+            Note title
+          </label>
           <Input
+            id={titleId}
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             placeholder="Note title"
             maxLength={140}
             autoFocus
           />
+          <label htmlFor={contentId} className="sr-only">
+            Note text
+          </label>
           <Textarea
+            id={contentId}
             value={content}
             onChange={(event) => setContent(event.target.value)}
             placeholder="What you want to remember…"

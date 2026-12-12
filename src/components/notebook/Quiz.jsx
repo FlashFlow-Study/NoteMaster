@@ -3,6 +3,14 @@ import { Check, X } from "lucide-react";
 
 export default function Quiz({ questions }) {
   const [answers, setAnswers] = useState({});
+  // Answers are keyed by question index, so they belong to one question set. When a new set
+  // arrives (compared by content, so a refetch of the same quiz keeps them), start unanswered.
+  const questionSet = JSON.stringify(questions);
+  const [answeredSet, setAnsweredSet] = useState(questionSet);
+  if (answeredSet !== questionSet) {
+    setAnsweredSet(questionSet);
+    setAnswers({});
+  }
 
   if (!questions.length) {
     return <p className="text-sm text-muted-foreground">No questions were generated. Try again.</p>;

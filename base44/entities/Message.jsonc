@@ -34,6 +34,9 @@
           "source_title": {
             "type": "string"
           },
+          "source_index": {
+            "type": "number"
+          },
           "quote": {
             "type": "string"
           }

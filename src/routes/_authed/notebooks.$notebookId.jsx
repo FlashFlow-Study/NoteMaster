@@ -5,6 +5,7 @@ import { useNotebookData } from "@/hooks/useNotebookData";
 import SourcesPanel from "@/components/notebook/SourcesPanel";
 import ChatPanel from "@/components/notebook/ChatPanel";
 import StudioPanel from "@/components/notebook/StudioPanel";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authed/notebooks/$notebookId")({
   component: NotebookWorkspace,
@@ -22,13 +23,40 @@ function NotebookWorkspace() {
   const [tab, setTab] = useState("chat");
 
   useEffect(() => {
-    if (!data.loading && !data.sources.length) setTab("sources");
-  }, [data.loading, data.sources.length]);
+    if (!data.loading && data.notebook && !data.sources.length) setTab("sources");
+  }, [data.loading, data.notebook, data.sources.length]);
 
   if (data.loading) {
     return (
       <div className="grid h-full place-items-center">
         <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (data.error) {
+    const status = data.error?.status ?? data.error?.statusCode;
+    const isAuthError = status === 401 || status === 403;
+    return (
+      <div className="grid h-full place-items-center px-6 text-center">
+        <div className="max-w-md">
+          <h1 className="font-display text-2xl text-foreground">
+            {isAuthError ? "You don't have access to this notebook" : "Could not load this notebook"}
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {isAuthError
+              ? "Your session may have expired or you may not have permission to view it."
+              : data.error?.message || "Something went wrong while loading your notebook. Check your connection and try again."}
+          </p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <Button type="button" onClick={data.reload} className="h-10 px-4">
+              Try again
+            </Button>
+            <Button variant="outline" asChild className="h-10 px-4">
+              <Link to="/notebooks">Back to your notebooks</Link>
+            </Button>
+          </div>
+        </div>
       </div>
     );
   }

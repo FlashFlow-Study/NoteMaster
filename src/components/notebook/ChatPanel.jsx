@@ -116,7 +116,10 @@ export default function ChatPanel({ notebookId, sources, messages, onAppend }) {
                         title={citation.quote}
                         className="max-w-full truncate rounded-full border border-border bg-card px-2 py-0.5 text-[10.5px] text-muted-foreground"
                       >
-                        <span className="font-semibold text-foreground">{index + 1}</span> ·{" "}
+                        <span className="font-semibold text-foreground">
+                          {citation.source_index ?? index + 1}
+                        </span>{" "}
+                        ·{" "}
                         {citation.source_title}
                       </span>
                     ))}

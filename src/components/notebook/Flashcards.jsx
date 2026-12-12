@@ -5,6 +5,17 @@ import { Button } from "@/components/ui/button";
 export default function Flashcards({ cards }) {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  // The index belongs to one card set. When a new set arrives (compared by content, so a
+  // refetch of the same cards keeps the place), go back to the first card, front side up.
+  const cardSet = JSON.stringify(cards);
+  const [shownSet, setShownSet] = useState(cardSet);
+  if (shownSet !== cardSet) {
+    setShownSet(cardSet);
+    setIndex(0);
+    setFlipped(false);
+    // React renders again right away with the reset state; the old index may not exist here.
+    return null;
+  }
 
   if (!cards.length) {
     return <p className="text-sm text-muted-foreground">No cards were generated. Try again.</p>;

@@ -81,7 +81,7 @@ const OUTPUTS = [
 
 export default function StudioGrid() {
   return (
-    <section id="studio" className="border-y border-border bg-secondary/40 py-20 md:py-28">
+    <section id="studio" className="scroll-mt-10 border-y border-border bg-secondary/40 py-20 md:scroll-mt-0 md:py-28">
       <div className="ff-container">
         <div className="mx-auto max-w-2xl text-center">
           <p className="ff-eyebrow">Studio</p>

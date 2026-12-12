@@ -18,7 +18,7 @@ const STEPS = [
 
 export default function Steps() {
   return (
-    <section id="how" className="ff-container py-20 md:py-28">
+    <section id="how" className="ff-container scroll-mt-10 py-20 md:scroll-mt-0 md:py-28">
       <div className="grid gap-10 md:grid-cols-[0.9fr_1.1fr] md:items-start md:gap-16">
         <div>
           <p className="ff-eyebrow">How it works</p>

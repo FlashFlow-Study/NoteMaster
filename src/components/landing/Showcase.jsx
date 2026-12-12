@@ -21,7 +21,7 @@ const POINTS = [
 
 export default function Showcase() {
   return (
-    <section id="workspace" className="ff-container py-20 md:py-28">
+    <section id="workspace" className="ff-container scroll-mt-10 py-20 md:scroll-mt-0 md:py-28">
       <div className="grid items-center gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
         <div>
           <p className="ff-eyebrow">Grounded by design</p>

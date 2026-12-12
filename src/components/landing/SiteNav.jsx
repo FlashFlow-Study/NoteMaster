@@ -2,6 +2,22 @@ import { Link } from "@tanstack/react-router";
 import Brand from "@/components/brand/Brand";
 import { useAuth } from "@/lib/AuthContext";
 
+const SECTIONS = [
+  { id: "workspace", label: "Workspace" },
+  { id: "studio", label: "Studio" },
+  { id: "how", label: "How it works" },
+];
+
+const sectionLinks = SECTIONS.map((section) => (
+  <a
+    key={section.id}
+    href={`#${section.id}`}
+    className="shrink-0 transition-colors hover:text-foreground"
+  >
+    {section.label}
+  </a>
+));
+
 export default function SiteNav() {
   const { isAuthenticated, isLoadingAuth } = useAuth();
 
@@ -12,16 +28,11 @@ export default function SiteNav() {
           <Brand />
         </Link>
 
-        <nav className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
-          <a href="#workspace" className="transition-colors hover:text-foreground">
-            Workspace
-          </a>
-          <a href="#studio" className="transition-colors hover:text-foreground">
-            Studio
-          </a>
-          <a href="#how" className="transition-colors hover:text-foreground">
-            How it works
-          </a>
+        <nav
+          aria-label="Page sections"
+          className="hidden items-center gap-7 text-sm text-muted-foreground md:flex"
+        >
+          {sectionLinks}
         </nav>
 
         <div className="flex items-center gap-1.5">
@@ -50,6 +61,14 @@ export default function SiteNav() {
           )}
         </div>
       </div>
+
+      {/* Below md the links above are hidden, so they get their own compact row. */}
+      <nav
+        aria-label="Page sections"
+        className="ff-container flex h-10 items-center gap-5 overflow-x-auto border-t border-border/60 text-[13px] text-muted-foreground md:hidden"
+      >
+        {sectionLinks}
+      </nav>
     </header>
   );
 }

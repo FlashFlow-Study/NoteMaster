@@ -14,6 +14,9 @@ export default function ChatPanel({ notebookId, sources, messages, onAppend }) {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  // Read out by screen readers when a reply arrives; cleared on each send so the same text
+  // is announced again for the next reply.
+  const [announcement, setAnnouncement] = useState("");
   const scrollRef = useRef(null);
 
   useEffect(() => {
@@ -26,11 +29,13 @@ export default function ChatPanel({ notebookId, sources, messages, onAppend }) {
     if (!question || sending) return;
     setInput("");
     setError("");
+    setAnnouncement("");
     setSending(true);
     onAppend({ id: `pending-${Date.now()}`, role: "user", content: question, citations: [] });
     try {
       const reply = await askNotebook({ data: { notebookId, question } });
       onAppend(reply);
+      setAnnouncement("NoteMaster answered. The reply is at the end of the chat.");
     } catch (err) {
       setError(err?.message || "That answer did not come back. Try again.");
     } finally {
@@ -53,6 +58,10 @@ export default function ChatPanel({ notebookId, sources, messages, onAppend }) {
           {sources.length ? `Grounded in ${sources.length} sources` : "Add a source to begin"}
         </p>
       </div>
+
+      <p role="status" aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
 
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
         {!messages.length && (
@@ -107,7 +116,10 @@ export default function ChatPanel({ notebookId, sources, messages, onAppend }) {
                         title={citation.quote}
                         className="max-w-full truncate rounded-full border border-border bg-card px-2 py-0.5 text-[10.5px] text-muted-foreground"
                       >
-                        <span className="font-semibold text-foreground">{index + 1}</span> ·{" "}
+                        <span className="font-semibold text-foreground">
+                          {citation.source_index ?? index + 1}
+                        </span>{" "}
+                        ·{" "}
                         {citation.source_title}
                       </span>
                     ))}

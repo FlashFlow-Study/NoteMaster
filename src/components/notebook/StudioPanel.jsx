@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { generateArtifact, generateAudioOverview } from "@/lib/notebook-fns";
 import ArtifactDialog from "@/components/notebook/ArtifactDialog";
 import NotesPanel from "@/components/notebook/NotesPanel";
@@ -25,6 +25,11 @@ const GENERATORS = [
   { kind: "audio", label: "Audio overview", icon: Headphones },
 ];
 
+const TABS = [
+  { id: "studio", label: "Studio" },
+  { id: "notes", label: "Notes" },
+];
+
 const LABELS = Object.fromEntries(GENERATORS.map((item) => [item.kind, item.label]));
 
 // Older records predate the status field; anything not running or failed is readable.
@@ -43,6 +48,7 @@ export default function StudioPanel({
   setNotes,
 }) {
   const [tab, setTab] = useState("studio");
+  const tabsId = useId();
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -101,15 +107,34 @@ export default function StudioPanel({
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
-      <div className="flex shrink-0 gap-1 border-b border-border p-2">
-        {[
-          { id: "studio", label: "Studio" },
-          { id: "notes", label: "Notes" },
-        ].map((option) => (
+      <div
+        role="tablist"
+        aria-label="Studio and notes"
+        className="flex shrink-0 gap-1 border-b border-border p-2"
+      >
+        {TABS.map((option, index) => (
           <button
             key={option.id}
+            id={`${tabsId}-${option.id}-tab`}
             type="button"
+            role="tab"
+            aria-selected={tab === option.id}
+            aria-controls={tab === option.id ? `${tabsId}-panel` : undefined}
+            tabIndex={tab === option.id ? 0 : -1}
             onClick={() => setTab(option.id)}
+            onKeyDown={(event) => {
+              const last = TABS.length - 1;
+              const next = {
+                ArrowRight: index === last ? 0 : index + 1,
+                ArrowLeft: index === 0 ? last : index - 1,
+                Home: 0,
+                End: last,
+              }[event.key];
+              if (next === undefined) return;
+              event.preventDefault();
+              setTab(TABS[next].id);
+              document.getElementById(`${tabsId}-${TABS[next].id}-tab`)?.focus();
+            }}
             className={`flex-1 rounded-md px-3 py-1.5 text-[12.5px] font-medium transition ${
               tab === option.id ? "bg-secondary text-foreground" : "text-muted-foreground"
             }`}
@@ -119,7 +144,12 @@ export default function StudioPanel({
         ))}
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-3">
+      <div
+        id={`${tabsId}-panel`}
+        role="tabpanel"
+        aria-labelledby={`${tabsId}-${tab}-tab`}
+        className="min-h-0 flex-1 overflow-y-auto p-3"
+      >
         {tab === "notes" ? (
           <NotesPanel notebookId={notebookId} notes={notes} setNotes={setNotes} />
         ) : (

@@ -43,7 +43,12 @@ export default function ArtifactDialog({ artifact, busy, onRegenerate, onClose }
         {kind === "audio" && (
           <div className="space-y-4">
             {artifact?.data?.url ? (
-              <audio controls src={artifact.data.url} className="w-full" />
+              <audio
+                controls
+                src={artifact.data.url}
+                aria-label={artifact.title ? `Audio overview: ${artifact.title}` : "Audio overview"}
+                className="w-full"
+              />
             ) : (
               <p className="text-sm text-muted-foreground">The audio file is not available.</p>
             )}

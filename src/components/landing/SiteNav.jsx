@@ -1,9 +1,16 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import Brand from "@/components/brand/Brand";
 import { useAuth } from "@/lib/AuthContext";
 
+const SECTIONS = [
+  { id: "workspace", label: "Workspace" },
+  { id: "studio", label: "Studio" },
+  { id: "how", label: "How it works" },
+];
+
 export default function SiteNav() {
   const { isAuthenticated, isLoadingAuth } = useAuth();
+  const onHome = useRouterState({ select: (state) => state.location.pathname === "/" });
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-xl">
@@ -13,15 +20,26 @@ export default function SiteNav() {
         </Link>
 
         <nav className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
-          <a href="#workspace" className="transition-colors hover:text-foreground">
-            Workspace
-          </a>
-          <a href="#studio" className="transition-colors hover:text-foreground">
-            Studio
-          </a>
-          <a href="#how" className="transition-colors hover:text-foreground">
-            How it works
-          </a>
+          {SECTIONS.map((section) =>
+            onHome ? (
+              <a
+                key={section.id}
+                href={`#${section.id}`}
+                className="transition-colors hover:text-foreground"
+              >
+                {section.label}
+              </a>
+            ) : (
+              <Link
+                key={section.id}
+                to="/"
+                hash={section.id}
+                className="transition-colors hover:text-foreground"
+              >
+                {section.label}
+              </Link>
+            ),
+          )}
         </nav>
 
         <div className="flex items-center gap-1.5">

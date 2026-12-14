@@ -9,19 +9,11 @@ export function useNotebookData(notebookId) {
   const [artifacts, setArtifacts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [error, setError] = useState(null);
+  const requestIdRef = useRef(0);
 
-  // Tracks the newest load so a slower, older batch cannot overwrite it.
-  const latestRequest = useRef({ notebookId: null, id: 0 });
   const currentNotebookId = useRef(notebookId);
   currentNotebookId.current = notebookId;
-
-  const beginRequest = useCallback(() => {
-    const request = { notebookId, id: latestRequest.current.id + 1 };
-    latestRequest.current = request;
-    return request;
-  }, [notebookId]);
-
-  const isLatestRequest = useCallback((request) => latestRequest.current.id === request.id, []);
 
   const reloadSources = useCallback(async () => {
     const page = await base44.entities.Source.filter(
@@ -33,9 +25,16 @@ export function useNotebookData(notebookId) {
   }, [notebookId]);
 
   const reload = useCallback(async () => {
-    const request = beginRequest();
-    setNotFound(false);
+    const requestId = ++requestIdRef.current;
     setLoading(true);
+    setNotFound(false);
+    setError(null);
+    setNotebook(null);
+    setSources([]);
+    setMessages([]);
+    setNotes([]);
+    setArtifacts([]);
+
     try {
       const [nb, srcPage, msgPage, notePage, artPage] = await Promise.all([
         base44.entities.Notebook.get(notebookId),
@@ -44,23 +43,35 @@ export function useNotebookData(notebookId) {
         base44.entities.Note.filter({ notebook_id: notebookId }, { sort: "-created_date", limit: 60 }),
         base44.entities.Artifact.filter({ notebook_id: notebookId }, { sort: "-created_date", limit: 40 }),
       ]);
-      if (!isLatestRequest(request)) return;
+      if (requestId !== requestIdRef.current) return;
+      if (!nb) {
+        setNotFound(true);
+        return;
+      }
       setNotebook(nb);
       setSources(srcPage.items || []);
       setMessages(msgPage.items || []);
       setNotes(notePage.items || []);
       setArtifacts(artPage.items || []);
-    } catch (error) {
-      if (!isLatestRequest(request)) return;
-      if (error?.status === 404) setNotFound(true);
-      else throw error;
+    } catch (err) {
+      if (requestId !== requestIdRef.current) return;
+      if ((err?.status ?? err?.statusCode) === 404) {
+        setNotFound(true);
+      } else {
+        setError(err || new Error("Could not load notebook."));
+      }
     } finally {
-      if (isLatestRequest(request)) setLoading(false);
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
-  }, [notebookId, beginRequest, isLatestRequest]);
+  }, [notebookId]);
 
   useEffect(() => {
     reload();
+    return () => {
+      requestIdRef.current += 1;
+    };
   }, [reload]);
 
   return {
@@ -71,6 +82,8 @@ export function useNotebookData(notebookId) {
     artifacts,
     loading,
     notFound,
+    error,
+    reload,
     reloadSources,
     setMessages,
     setNotes,

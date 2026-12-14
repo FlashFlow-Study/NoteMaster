@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
+import { AlertTriangle, Plus, RotateCw } from "lucide-react";
 import NewNotebookDialog from "@/components/app/NewNotebookDialog";
 import NotebookCard from "@/components/app/NotebookCard";
 import { useNotebooks } from "@/lib/notebook-store";
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_authed/notebooks/")({
 });
 
 function NotebooksDashboard() {
-  const notebooks = useNotebooks();
+  const { items: notebooks, error, loading, retry } = useNotebooks();
   const { user } = useAuth();
   const firstName = (user?.full_name || "").split(" ")[0];
 
@@ -38,7 +38,26 @@ function NotebooksDashboard() {
           />
         </header>
 
-        {notebooks === null && (
+        {error && (
+          <div
+            role="alert"
+            className="mt-10 flex flex-col items-start gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 px-5 py-4 text-sm sm:flex-row sm:items-center"
+          >
+            <AlertTriangle className="h-5 w-5 shrink-0 text-destructive" />
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-foreground">Couldn&apos;t load your notebooks</p>
+              <p className="mt-1 text-muted-foreground">
+                Check your connection and try again. Your existing notebooks have not been removed.
+              </p>
+            </div>
+            <Button variant="outline" size="sm" className="gap-2" onClick={retry} disabled={loading}>
+              <RotateCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+              Retry
+            </Button>
+          </div>
+        )}
+
+        {loading && notebooks === null && (
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2].map((key) => (
               <div key={key} className="h-[148px] animate-pulse rounded-2xl border border-border bg-card" />
@@ -54,7 +73,7 @@ function NotebooksDashboard() {
           </div>
         )}
 
-        {notebooks && notebooks.length === 0 && (
+        {!loading && !error && notebooks && notebooks.length === 0 && (
           <div className="mt-12 rounded-3xl border border-dashed border-border px-6 py-16 text-center">
             <p className="font-display text-3xl text-foreground">Start with one source.</p>
             <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">

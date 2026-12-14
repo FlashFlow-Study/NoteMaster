@@ -31,7 +31,7 @@ vi.mock("@/api/base44Client", () => ({
 
 import { useNotebookData } from "./useNotebookData";
 
-function render(notebookId) {
+function useRender(notebookId) {
   runtime.index = 0;
   runtime.effects = [];
   return useNotebookData(notebookId);
@@ -47,24 +47,24 @@ describe("useNotebookData.reloadSources", () => {
     let resolveSources;
     sourceFilter.mockReturnValue(new Promise((r) => { resolveSources = r; }));
 
-    const first = render("nb-a");
+    const first = useRender("nb-a");
     const pending = first.reloadSources();
 
     // Navigate to another notebook before the request finishes.
-    render("nb-b");
+    useRender("nb-b");
     resolveSources({ items: [{ id: "stale-source-from-a" }] });
     await pending;
 
-    const after = render("nb-b");
+    const after = useRender("nb-b");
     expect(after.sources).toEqual([]);
   });
 
   test("applies a sources reload for the current notebook", async () => {
     sourceFilter.mockResolvedValue({ items: [{ id: "s1" }] });
 
-    const hook = render("nb-a");
+    const hook = useRender("nb-a");
     await hook.reloadSources();
 
-    expect(render("nb-a").sources).toEqual([{ id: "s1" }]);
+    expect(useRender("nb-a").sources).toEqual([{ id: "s1" }]);
   });
 });

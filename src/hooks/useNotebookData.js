@@ -12,6 +12,8 @@ export function useNotebookData(notebookId) {
   // Bumped by every reload and whenever the notebook changes or the hook unmounts, so a
   // response that arrives after that point is stale and must not touch state.
   const generation = useRef(0);
+  const [error, setError] = useState(null);
+  const requestIdRef = useRef(0);
 
   const reloadSources = useCallback(async () => {
     const request = generation.current;
@@ -24,6 +26,16 @@ export function useNotebookData(notebookId) {
 
   const reload = useCallback(async () => {
     const request = ++generation.current;
+    const requestId = ++requestIdRef.current;
+    setLoading(true);
+    setNotFound(false);
+    setError(null);
+    setNotebook(null);
+    setSources([]);
+    setMessages([]);
+    setNotes([]);
+    setArtifacts([]);
+
     try {
       const [nb, srcPage, msgPage, notePage, artPage] = await Promise.all([
         base44.entities.Notebook.get(notebookId),
@@ -33,6 +45,11 @@ export function useNotebookData(notebookId) {
         base44.entities.Artifact.filter({ notebook_id: notebookId }, { sort: "-created_date", limit: 40 }),
       ]);
       if (request !== generation.current) return;
+      if (requestId !== requestIdRef.current) return;
+      if (!nb) {
+        setNotFound(true);
+        return;
+      }
       setNotebook(nb);
       setSources(srcPage.items || []);
       setMessages(msgPage.items || []);
@@ -44,6 +61,17 @@ export function useNotebookData(notebookId) {
       else throw error;
     } finally {
       if (request === generation.current) setLoading(false);
+    } catch (err) {
+      if (requestId !== requestIdRef.current) return;
+      if ((err?.status ?? err?.statusCode) === 404) {
+        setNotFound(true);
+      } else {
+        setError(err || new Error("Could not load notebook."));
+      }
+    } finally {
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
   }, [notebookId]);
 
@@ -51,6 +79,7 @@ export function useNotebookData(notebookId) {
     reload();
     return () => {
       generation.current += 1;
+      requestIdRef.current += 1;
     };
   }, [reload]);
 
@@ -62,6 +91,8 @@ export function useNotebookData(notebookId) {
     artifacts,
     loading,
     notFound,
+    error,
+    reload,
     reloadSources,
     setMessages,
     setNotes,

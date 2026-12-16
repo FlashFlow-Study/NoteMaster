@@ -28,7 +28,7 @@ export default function Flashcards({ cards }) {
             setFlipped(false);
             setIndex(0);
           }}
-          className="flex items-center gap-1 hover:text-foreground"
+          className="flex items-center gap-1 rounded-sm hover:text-foreground focus-visible:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         >
           <RotateCcw className="h-3 w-3" />
           Start over
@@ -38,7 +38,7 @@ export default function Flashcards({ cards }) {
       <button
         type="button"
         onClick={() => setFlipped((value) => !value)}
-        className="flex min-h-[190px] w-full flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card px-6 py-8 text-center transition-colors hover:border-foreground/25"
+        className="flex min-h-[190px] w-full flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card px-6 py-8 text-center transition-colors hover:border-foreground/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
           {flipped ? "Back" : "Front"}

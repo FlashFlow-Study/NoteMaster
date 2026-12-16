@@ -1,8 +1,16 @@
 import { useState } from "react";
-import { Check, X } from "lucide-react";
+import { Check, RotateCcw, X } from "lucide-react";
 
 export default function Quiz({ questions }) {
   const [answers, setAnswers] = useState({});
+  // Answers are keyed by question index, so they belong to one question set. When a new set
+  // arrives (compared by content, so a refetch of the same quiz keeps them), start unanswered.
+  const questionSet = JSON.stringify(questions);
+  const [answeredSet, setAnsweredSet] = useState(questionSet);
+  if (answeredSet !== questionSet) {
+    setAnsweredSet(questionSet);
+    setAnswers({});
+  }
 
   if (!questions.length) {
     return <p className="text-sm text-muted-foreground">No questions were generated. Try again.</p>;
@@ -16,9 +24,19 @@ export default function Quiz({ questions }) {
 
   return (
     <div className="space-y-6">
-      <p className="text-[12px] text-muted-foreground">
-        {answered ? `${correct} of ${answered} correct` : `${questions.length} questions`}
-      </p>
+      <div className="flex items-center justify-between text-[12px] text-muted-foreground">
+        <p>{answered ? `${correct} of ${answered} correct` : `${questions.length} questions`}</p>
+        {answered > 0 && (
+          <button
+            type="button"
+            onClick={() => setAnswers({})}
+            className="flex items-center gap-1 hover:text-foreground"
+          >
+            <RotateCcw className="h-3 w-3" />
+            Start over
+          </button>
+        )}
+      </div>
 
       {questions.map((question, index) => {
         const chosen = answers[index];

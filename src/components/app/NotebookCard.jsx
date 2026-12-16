@@ -14,9 +14,11 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Trash2 } from "lucide-react";
+import { sourceFallback } from "./source-fallback";
 
 export default function NotebookCard({ notebook }) {
   const [deleting, setDeleting] = useState(false);
+  const description = notebook.description?.trim();
 
   const remove = async () => {
     setDeleting(true);
@@ -50,8 +52,11 @@ export default function NotebookCard({ notebook }) {
         <span className="mt-4 line-clamp-2 text-[15px] font-semibold leading-snug text-foreground">
           {notebook.title}
         </span>
-        <span className="mt-1.5 line-clamp-2 text-[12.5px] leading-relaxed text-muted-foreground">
-          {notebook.description || "No description yet."}
+        <span
+          className="mt-1.5 line-clamp-2 text-[12.5px] leading-relaxed text-muted-foreground"
+          aria-busy={notebook.sourceCountPending || undefined}
+        >
+          {description || (notebook.sourceCountPending ? "\u00a0" : sourceFallback(notebook.sourceCount))}
         </span>
         <span className="mt-auto pt-4 text-[11px] text-muted-foreground">Updated {updated}</span>
       </Link>

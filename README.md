@@ -44,7 +44,7 @@ Generation is expensive, so the pipeline is deliberately frugal: one model call 
 
 ## Tech
 
-- React and Vite front end
+- TanStack Start front end (React 19 and Vite)
 - Base44 backend: entities (Notebook, Source, Note, Message, Artifact) plus server functions
 - Deployed on Base44
 

@@ -3,6 +3,16 @@ import { base44 } from "@/api/base44Client";
 import AddSourceDialog from "@/components/notebook/AddSourceDialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { FileText, Link2, NotebookPen, Plus, Trash2 } from "lucide-react";
 
 const ICONS = { pdf: FileText, link: Link2, text: NotebookPen, file: FileText };
@@ -23,10 +33,20 @@ export function formatSourceLength(source) {
 export default function SourcesPanel({ notebookId, sources, onReload }) {
   const [adding, setAdding] = useState(false);
   const [preview, setPreview] = useState(null);
+  // The source waiting for the person to confirm its removal.
+  const [confirming, setConfirming] = useState(null);
+  const [removing, setRemoving] = useState(false);
 
-  const remove = async (source) => {
-    await base44.entities.Source.delete(source.id);
-    await onReload();
+  const remove = async () => {
+    if (!confirming) return;
+    setRemoving(true);
+    try {
+      await base44.entities.Source.delete(confirming.id);
+      await onReload();
+    } finally {
+      setRemoving(false);
+      setConfirming(null);
+    }
   };
 
   return (
@@ -84,7 +104,7 @@ export default function SourcesPanel({ notebookId, sources, onReload }) {
               <button
                 type="button"
                 onClick={() => remove(source)}
-                className="mt-0.5 shrink-0 rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100"
+                className="mt-0.5 shrink-0 rounded p-1 text-muted-foreground opacity-100 transition-opacity hover:text-destructive focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:hover)_and_(min-width:1024px)]:opacity-0 [@media(hover:hover)_and_(min-width:1024px)]:group-hover:opacity-100"
                 aria-label={`Remove ${source.title}`}
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -100,6 +120,26 @@ export default function SourcesPanel({ notebookId, sources, onReload }) {
         notebookId={notebookId}
         onAdded={onReload}
       />
+
+      <AlertDialog
+        open={!!confirming}
+        onOpenChange={(next) => !next && !removing && setConfirming(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove “{confirming?.title}”?</AlertDialogTitle>
+            <AlertDialogDescription>
+              New answers and study material will not use it. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={removing}>Keep it</AlertDialogCancel>
+            <AlertDialogAction onClick={remove} disabled={removing}>
+              {removing ? "Removing…" : "Remove source"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <Dialog open={!!preview} onOpenChange={(next) => !next && setPreview(null)}>
         <DialogContent className="sm:max-w-2xl">

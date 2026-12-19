@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_authed/notebooks/")({
 });
 
 function NotebooksDashboard() {
-  const { items: notebooks, error, loading, retry } = useNotebooks();
+  const { items: notebooks, error, loading, retry } = useNotebooks({ withSourceCounts: true });
   const { user } = useAuth();
   const firstName = (user?.full_name || "").split(" ")[0];
 

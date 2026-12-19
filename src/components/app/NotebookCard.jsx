@@ -37,7 +37,7 @@ export default function NotebookCard({ notebook }) {
 
   const updated = notebook.updated_date
     ? new Date(notebook.updated_date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
-    : "";
+    : "Not updated yet";
 
   return (
     <div className="group relative">

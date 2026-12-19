@@ -94,11 +94,16 @@ function NotebookWorkspace() {
         </span>
       </header>
 
-      <div className="flex shrink-0 gap-1 border-b border-border p-2 lg:hidden">
+      <div
+        role="group"
+        aria-label="Notebook panels"
+        className="flex shrink-0 gap-1 border-b border-border p-2 lg:hidden"
+      >
         {TABS.map((option) => (
           <button
             key={option.id}
             type="button"
+            aria-pressed={tab === option.id}
             onClick={() => setTab(option.id)}
             className={`flex-1 rounded-md px-3 py-1.5 text-[12.5px] font-medium transition ${
               tab === option.id ? "bg-secondary text-foreground" : "text-muted-foreground"

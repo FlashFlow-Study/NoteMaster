@@ -51,9 +51,15 @@ export default function ArtifactDialog({ artifact, busy, onRegenerate, onClose }
               <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 Script
               </p>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-foreground/80">
-                {artifact?.content}
-              </p>
+              {artifact?.content?.trim() ? (
+                <p className="mt-1.5 text-[13px] leading-relaxed text-foreground/80">
+                  {artifact.content}
+                </p>
+              ) : (
+                <p className="mt-1.5 text-sm text-muted-foreground">
+                  No script is available for this audio overview.
+                </p>
+              )}
             </div>
           </div>
         )}

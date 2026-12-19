@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -70,14 +70,22 @@ export default function NotesPanel({ notebookId, notes, setNotes }) {
 
       {open && (
         <form onSubmit={save} className="space-y-2 rounded-xl border border-border bg-card p-3">
+          <label htmlFor={titleId} className="sr-only">
+            Note title
+          </label>
           <Input
+            id={titleId}
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             placeholder="Note title"
             maxLength={140}
             autoFocus
           />
+          <label htmlFor={contentId} className="sr-only">
+            Note text
+          </label>
           <Textarea
+            id={contentId}
             value={content}
             onChange={(event) => setContent(event.target.value)}
             placeholder="What you want to remember…"
@@ -89,7 +97,17 @@ export default function NotesPanel({ notebookId, notes, setNotes }) {
               {saving && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
               Save note
             </Button>
-            <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setTitle("");
+                setContent("");
+                setError("");
+                setOpen(false);
+              }}
+            >
               Cancel
             </Button>
           </div>
@@ -111,6 +129,7 @@ export default function NotesPanel({ notebookId, notes, setNotes }) {
               onClick={() => remove(note)}
               disabled={deletingNoteId === note.id}
               className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100 disabled:cursor-wait disabled:opacity-50"
+              className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label={`Delete ${note.title}`}
             >
               {deletingNoteId === note.id ? (

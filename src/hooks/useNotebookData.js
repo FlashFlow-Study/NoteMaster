@@ -12,11 +12,15 @@ export function useNotebookData(notebookId) {
   const [error, setError] = useState(null);
   const requestIdRef = useRef(0);
 
+  const currentNotebookId = useRef(notebookId);
+  currentNotebookId.current = notebookId;
+
   const reloadSources = useCallback(async () => {
     const page = await base44.entities.Source.filter(
       { notebook_id: notebookId },
       { sort: "created_date", limit: 60 },
     );
+    if (currentNotebookId.current !== notebookId) return;
     setSources(page.items || []);
   }, [notebookId]);
 
